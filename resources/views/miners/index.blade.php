@@ -1,22 +1,28 @@
 @extends('layouts.app', ['title' => 'My miners'])
 
 @section('content')
-<div class="card">
+<div class="page-heading">
+    <p class="eyebrow">Mining operations</p>
     <h1>My miners</h1>
+    <p>Manage your mining devices and configure their pool connections.</p>
+</div>
+<div class="card table-card">
+    <div class="card-heading"><h2>Miner fleet</h2><span class="count">{{ $miners->count() }} {{ Str::plural('device', $miners->count()) }}</span></div>
     @if ($miners->isEmpty())
-        <p class="muted">You have no miners yet. Add one below.</p>
+        <p class="empty-state">You have no miners yet. Add one below.</p>
     @else
-        <table>
+        <div class="table-scroll" role="region" aria-label="Miner fleet" tabindex="0">
+        <table class="miner-table">
             <thead>
             <tr><th>Name</th><th>IP address</th><th>Worker</th><th>Pool URL</th></tr>
             </thead>
             <tbody>
             @foreach ($miners as $miner)
                 <tr>
-                    <td>{{ $miner->name }}</td>
-                    <td><code>{{ $miner->ip_address }}</code></td>
-                    <td>{{ $miner->worker_name }}</td>
-                    <td>
+                    <td data-label="Name">{{ $miner->name }}</td>
+                    <td data-label="IP address"><code>{{ $miner->ip_address }}</code></td>
+                    <td data-label="Worker">{{ $miner->worker_name }}</td>
+                    <td data-label="Pool URL">
                         <form method="POST" action="{{ route('miners.pool.update', $miner) }}" class="inline">
                             @csrf
                             @method('PATCH')
@@ -28,11 +34,13 @@
             @endforeach
             </tbody>
         </table>
+        </div>
     @endif
 </div>
 
 <div class="card">
-    <h2>Add a miner</h2>
+    <div class="card-heading"><h2>Add a miner</h2></div>
+    <p class="muted">Enter the network and pool details for your device.</p>
     <form method="POST" action="{{ route('miners.store') }}">
         @csrf
         {{-- Marks this form so old input from a failed pool change is not shown here. --}}
@@ -60,12 +68,13 @@
     </form>
 </div>
 
-<div class="card">
-    <h2>Pool change audit log</h2>
+<div class="card table-card">
+    <div class="card-heading"><h2>Pool change audit log</h2><span class="count">{{ $logs->count() }} {{ Str::plural('entry', $logs->count()) }}</span></div>
     @if ($logs->isEmpty())
-        <p class="muted">No pool changes yet.</p>
+        <p class="empty-state">No pool changes yet.</p>
     @else
-        <table>
+        <div class="table-scroll" role="region" aria-label="Pool change audit log" tabindex="0">
+        <table class="audit-table">
             <thead><tr><th>When (UTC)</th><th>Miner</th><th>Old pool</th><th>New pool</th><th>IP</th></tr></thead>
             <tbody>
             @foreach ($logs as $log)
@@ -79,6 +88,7 @@
             @endforeach
             </tbody>
         </table>
+        </div>
     @endif
 </div>
 @endsection

@@ -1,7 +1,8 @@
 @extends('layouts.app', ['title' => 'Confirm password'])
+@section('layout', 'auth-workspace')
 
 @section('content')
-<div class="card" style="max-width:420px;margin:auto">
+<div class="card">
     <h1>Confirm your password</h1>
     <p class="muted">This is a secure area. Please confirm your password to continue.</p>
     <form method="POST" action="{{ url('/user/confirm-password') }}">

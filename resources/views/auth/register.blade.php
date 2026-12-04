@@ -1,7 +1,7 @@
 @extends('layouts.app', ['title' => 'Register'])
 
 @section('content')
-<div class="card" style="max-width:420px;margin:auto">
+<div class="card">
     <h1>Create an account</h1>
     <form method="POST" action="{{ route('register') }}">
         @csrf
@@ -15,5 +15,6 @@
         <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password">
         <button type="submit">Register</button>
     </form>
+    <p class="muted auth-footer">Already have an account? <a href="{{ route('login') }}">Log in</a></p>
 </div>
 @endsection

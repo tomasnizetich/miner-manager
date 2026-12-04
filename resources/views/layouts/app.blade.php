@@ -4,56 +4,36 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title ?? 'Miner Manager' }}</title>
-    <style>
-        :root { --bg:#0f1420; --card:#171c27; --muted:#8b93a7; --text:#e8ebf2; --accent:#f5a524; --err:#ff6b6b; --ok:#3ecf8e; }
-        * { box-sizing: border-box; }
-        body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
-        header { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; background:var(--card); border-bottom:1px solid #232a3a; }
-        header a { color:var(--text); text-decoration:none; margin-right:16px; }
-        header .brand { font-weight:700; color:var(--accent); }
-        main { max-width: 980px; margin: 32px auto; padding: 0 16px; }
-        .card { background:var(--card); border:1px solid #232a3a; border-radius:12px; padding:20px; margin-bottom:20px; }
-        h1, h2 { margin-top:0; }
-        label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
-        input { width:100%; padding:9px 11px; border-radius:8px; border:1px solid #2c3447; background:#0f1420; color:var(--text); }
-        button, .btn { display:inline-block; margin-top:12px; padding:9px 16px; border:0; border-radius:8px; background:var(--accent); color:#111; font-weight:600; cursor:pointer; text-decoration:none; }
-        button.link { background:none; color:var(--text); padding:0; margin:0; font-weight:400; }
-        table { width:100%; border-collapse:collapse; font-size:14px; }
-        th, td { text-align:left; padding:8px; border-bottom:1px solid #232a3a; vertical-align:top; }
-        th { color:var(--muted); font-weight:500; }
-        .inline { display:flex; gap:8px; align-items:center; }
-        .inline input { margin:0; }
-        .inline button { margin:0; white-space:nowrap; }
-        .grid { display:grid; grid-template-columns: repeat(2, 1fr); gap: 0 16px; }
-        .status { background:#12351f; color:var(--ok); padding:10px 14px; border-radius:8px; margin-bottom:16px; }
-        .errors { background:#3a1717; color:var(--err); padding:10px 14px; border-radius:8px; margin-bottom:16px; }
-        .muted { color:var(--muted); font-size:13px; }
-        .avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; background:#232a3a; }
-        code { background:#0f1420; padding:2px 6px; border-radius:4px; }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
-<header>
-    <div>
-        <a class="brand" href="{{ url('/') }}">⛏ Miner Manager</a>
+<header class="site-header">
+    <a class="brand" href="{{ url('/') }}" aria-label="Miner Manager home">
+        <span>MINER MANAGER</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="site-navigation"><span></span><span></span><span></span></button>
+    <nav class="site-navigation" id="site-navigation" aria-label="Main navigation">
+        <div class="nav-links">
         @auth
-            <a href="{{ route('miners.index') }}">Miners</a>
-            <a href="{{ route('profile.show') }}">Profile &amp; security</a>
+            <a class="nav-link" @if(request()->routeIs('miners.*')) aria-current="page" @endif href="{{ route('miners.index') }}">Miners</a>
+            <a class="nav-link" @if(request()->routeIs('profile.*')) aria-current="page" @endif href="{{ route('profile.show') }}">Profile &amp; security</a>
         @endauth
-    </div>
-    <div>
+        </div>
+        <div class="nav-actions">
         @auth
-            <form method="POST" action="{{ route('logout') }}" style="display:inline">
+            <span class="nav-user">{{ auth()->user()->name }}</span>
+            <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="link" type="submit">Log out ({{ auth()->user()->name }})</button>
+                <button class="nav-cta" type="submit">Log out <span aria-hidden="true">↗</span></button>
             </form>
         @else
-            <a href="{{ route('login') }}">Log in</a>
-            <a href="{{ route('register') }}">Register</a>
+            <a class="nav-link" @if(request()->routeIs('login')) aria-current="page" @endif href="{{ route('login') }}">Log in</a>
+            <a class="nav-cta" href="{{ route('register') }}">Register <span aria-hidden="true">↗</span></a>
         @endauth
-    </div>
+        </div>
+    </nav>
 </header>
-<main>
+<main class="@yield('layout', auth()->check() ? 'workspace' : 'auth-workspace')">
     @if (session('status'))
         @php
             // Fortify reports some actions with status keys; show them as readable messages.
@@ -64,10 +44,10 @@
                 'recovery-codes-generated' => 'New recovery codes have been generated.',
             ];
         @endphp
-        <div class="status">{{ $statusMessages[session('status')] ?? session('status') }}</div>
+        <div class="status" role="status">{{ $statusMessages[session('status')] ?? session('status') }}</div>
     @endif
     @if ($errors->any())
-        <div class="errors">
+        <div class="errors" role="alert">
             @foreach ($errors->all() as $error)
                 <div>{{ $error }}</div>
             @endforeach
@@ -76,5 +56,21 @@
 
     @yield('content')
 </main>
+<script>
+    const toggle = document.querySelector('.menu-toggle');
+    const navigation = document.querySelector('.site-navigation');
+    toggle.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        navigation.classList.toggle('is-open', !open);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && navigation.classList.contains('is-open')) {
+            toggle.setAttribute('aria-expanded', 'false');
+            navigation.classList.remove('is-open');
+            toggle.focus();
+        }
+    });
+</script>
 </body>
 </html>
